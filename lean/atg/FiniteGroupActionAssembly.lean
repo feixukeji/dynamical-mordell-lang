@@ -783,6 +783,12 @@ theorem algebraic_dichotomy_descent {𝒰 : Ultrafilter ℕ} {D_h D_g : ℕ}
     exact Or.inr (descent_ge_of_seq S n hn)
 end UltraAbelianAndDichotomy
 section LemActionAndThRatPart3
+/-- **§1.6 (`lem:action`)**: Algebraic dichotomy for bounded-degree finite group actions on `ℙ²`,
+**conditional on `hreg : RegularizedCommutativeAction (UltraField 𝒰) (ultraH (𝒰 := 𝒰) S)`**.
+The explicit hypothesis `hreg` isolates Cantat's regularization theorem (`\cite[\S2.2]{Cantat}`)
+for the ultraproduct limit action of bounded-degree finite groups; given `hreg`, the theorem
+unconditionally descends the `IsCurveProjection ∨ IsGroupTranslateEndo` dichotomy from the
+ultraproduct to some finite level `n`. -/
 theorem lem_action {D_h D_g : ℕ} {A : ℕ → Type} [∀ n, Group (A n)] [∀ n, Fintype (A n)]
     (S : BoundedFiniteActionSeq D_h D_g (A := A))
     (hcard : Tendsto (fun n => Fintype.card (A n)) atTop atTop)

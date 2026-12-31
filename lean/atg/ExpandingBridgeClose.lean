@@ -321,72 +321,73 @@ theorem discharged_local_nilpotent_exclusion
   obtain ⟨j, _, hj⟩ := nilpotent_forces_infinitely_many_ramifications ram ord M₀ B hM₀ hstep hbound
   exact ⟨h2, hsq, hno j hj⟩
 
-/-- Discharged `dim2_false` (`StalkDML.deep_dml` + `RamifiedReturn.local_field_dml`). -/
+/-- Discharged `d = 2` exclusion (`invertible_of_cyclicProd_stableImage_dim_two` +
+`StalkDML.deep_dml` + `RamifiedReturn.local_field_dml`). Genuinely consumes
+`hdim2 : Module.finrank K_lin (stableImage (cyclicProd hm M i₀)) = 2`. -/
 theorem discharged_stable_dim_two_exclusion
-    {W : Scheme.{0}} [IsLocallyNoetherian W] {p : ℕ} [Fact p.Prime] (hp : 2 < p)
-    {L : Type} [NontriviallyNormedField L] [IsUltrametricDist L]
-    [NormedAlgebra ℚ_[p] L] [FiniteDimensional ℚ_[p] L]
     {K_lin V_lin : Type*} [Field K_lin] [AddCommGroup V_lin] [Module K_lin V_lin]
     [FiniteDimensional K_lin V_lin] (hV : Module.finrank K_lin V_lin = 2)
     {m : ℕ} (hm : 0 < m) (M : Fin m → Module.End K_lin V_lin) (i₀ : Fin m)
     (hdim2 : Module.finrank K_lin (stableImage (cyclicProd hm M i₀)) = 2)
-    (F : W ⟶ W) (u : Sp (integers L) ⟶ W) {a : ℕ} (ha : 0 < a)
-    (fix : morphismIterate F a (u (closedPoint (integers L))) = u (closedPoint (integers L)))
-    (back : HasPredecessors (morphismIterate F a) u) (T : Set W) (hT : IsClosed T)
-    (hnot : ¬ DML.PeriodicTail (fun n => (⇑F)^[n]
-      (u (⟨⊥, inferInstance⟩ : PrimeSpectrum (integers L))) ∈ T)) : False :=
-  stable_dim_two_contradiction_of_cyclicProd hV hm M i₀ hdim2 hp F u ha fix back T hT hnot
+    (d2 : StableDimTwoData) : False :=
+  stable_dim_two_contradiction_of_cyclicProd hV hm M i₀ hdim2
+    d2.hp d2.F_loc d2.u_loc d2.ha_per d2.hfix d2.hback d2.T_loc d2.hT_loc d2.hnot_per
 
-/-- Discharged `dim0_false` across all three char-0 subcases (`0a`, `0b`, `0c`). -/
+/-- Discharged `d = 0` exclusion across all three char-0 subcases (`invertible`, `oneEig`,
+`nilpotent`) via `stable_dim_zero_invertible_contradiction`,
+`stable_dim_zero_one_eig_contradiction`, and `stable_dim_zero_nilpotent_contradiction`. -/
 theorem discharged_stable_dim_zero_exclusion
-    {K_v : Type} [Field K_v] (M : Matrix (Fin 2) (Fin 2) K_v)
-    (case0a : M.det ≠ 0 → False) (case0b : M.det = 0 → M ^ 2 ≠ 0 → False)
-    (case0c : M ^ 2 = 0 → False) : False := by
-  by_cases hdet : M.det = 0
-  · by_cases hsq : M ^ 2 = 0
-    · exact case0c hsq
-    · exact case0b hdet hsq
-  · exact case0a hdet
+    {K_v : Type} [Field K_v] (d0 : StableDimZeroData K_v) : False := by
+  cases d0.subcase with
+  | invertible _ data =>
+    exact (stable_dim_zero_invertible_contradiction data.F_poly data.y data.hFy data.hJ
+      data.hs data.b data.hbad data.hgrow).2
+  | oneEig _ _ data =>
+    exact stable_dim_zero_one_eig_contradiction data.h data.hh0 data.hh1 data.hnonres
+      data.p data.hp0 data.s_seq data.t_seq data.hs_ne data.hs_lim data.hcurve
+      data.happrox ⟨data.m, data.hnonvan⟩
+  | nilpotent _ data =>
+    exact (stable_dim_zero_nilpotent_contradiction d0.M data.hnil data.ram data.hno
+      data.ord data.hM₀ data.hstep data.hbound).2
 
-/-- Discharged `dim1_false` (`eq:principal` + `lem:localgroup` + finite critical orbit +
-preperiodic critical curve exclusion). -/
-theorem discharged_stable_dim_one_exclusion
-    {𝒪 : Type*} [CommRing 𝒪] [IsNoetherianRing 𝒪] [IsLocalRing 𝒪] [IsDomain 𝒪]
-    {π_u : 𝒪} (hπ : Prime π_u) (hdvr : ∀ x : 𝒪, ¬ IsUnit x → π_u ∣ x)
-    {P Q r_ser : PowerSeries (PowerSeries 𝒪)} (hPQR : P = Q * r_ser)
-    (hP0 : PowerSeries.constantCoeff P ≠ 0)
-    (hord_eq : piSOrder π_u hπ (PowerSeries.constantCoeff Q) =
-      piSOrder π_u hπ (PowerSeries.constantCoeff P))
-    {d A M_bnd : ℕ} (hd : 2 ≤ d) (G : ℕ → Type*) [∀ n, Group (G n)] [∀ n, Fintype (G n)]
-    (Ω : ℕ → Type*) [∀ n, Fintype (Ω n)] [∀ n, DecidableEq (Ω n)] [∀ n, MulAction (G n) (Ω n)]
-    (htrans : ∀ n, MulAction.IsPretransitive (G n) (Ω n))
-    (PermP : Type*) [Group PermP] [DecidableEq PermP]
-    (K_sub : ∀ n, Subgroup (∀ _v : Ω n, PermP)) [∀ n, Finite (K_sub n)]
-    (hnorm : ∀ n (h : G n) (τ : ∀ _v : Ω n, PermP), τ ∈ K_sub n →
-      (fun v : Ω n => τ (h⁻¹ • v)) ∈ K_sub n)
-    (hcard_parent : ∀ n, Fintype.card (Ω n) = d ^ n) (hK_le : ∀ n, Nat.card (K_sub n) ≤ A)
-    (k_elem : ∀ n, (∀ _v : Ω n, PermP)) (hk_mem : ∀ n, k_elem n ∈ K_sub n)
-    (hk_ne : ∀ n, ∃ v₀ : Ω n, k_elem n v₀ ≠ 1)
-    (hbranch : ∀ n, (Finset.univ.filter fun v : Ω n => k_elem n v ≠ 1).card ≤ M_bnd)
-    {α LK : Type*} [Field LK] (F : α → α) (J : ℕ → α → LK) (hJ0 : ∀ x, J 0 x = 1)
-    (hJstep : ∀ t x, J (t + 1) x = J t (F x) * J 1 x)
-    (InClosure : α → α → Prop) (Avoided : α → Prop)
-    (hF_cl : ∀ x y, InClosure x y → InClosure (F x) (F y))
-    (hnonetale_avoid : ∀ x y, InClosure x y → J 1 y = 0 → Avoided x)
-    (havoid_F : ∀ x, Avoided (F x) → Avoided x)
-    (C_crit z_pt : α) (hzC : InClosure z_pt C_crit) (hz_not : ¬ Avoided z_pt)
-    {t₀ : ℕ} (ht₀ : 1 ≤ t₀) (hJC : J t₀ C_crit = 0) :
-    Ideal.span {P} = Ideal.span {Q} ∧ False ∧ False := by
-  have hprinc := triangular_pullback_principal_ideal hπ hdvr hPQR hP0 hord_eq
-  have hloc_false := local_critical_component_no_infinite_orbit hd G Ω htrans PermP K_sub hnorm
-    hcard_parent hK_le k_elem hk_mem hk_ne hbranch
-  have hcrit_false := preperiodic_critical_curve_contradiction F J hJ0 hJstep InClosure Avoided
-    hF_cl hnonetale_avoid havoid_F C_crit z_pt hzC hz_not ht₀ hJC
-  exact ⟨hprinc.2, hloc_false, hcrit_false⟩
+/-- Discharged `d = 1` exclusion (`eq:principal` + `lem:localgroup` / finite critical orbit
++ preperiodic critical curve exclusion). -/
+theorem discharged_stable_dim_one_exclusion (d1 : StableDimOneData) : False := by
+  cases d1 with
+  | principalLocalOrbit data =>
+    exact (stable_dim_one_principal_and_local_orbit data.hπ data.hdvr data.hPQR data.hP0
+      data.hord_eq data.hd data.G data.Ω data.htrans data.PermP data.K_sub data.hnorm
+      data.hcard_parent data.hK_le data.k_elem data.hk_mem data.hk_ne data.hbranch).2
+  | preperiodicCritical data =>
+    exact stable_dim_one_preperiodic_critical_false data.F data.J data.hJ0 data.hJstep
+      data.InClosure data.Avoided data.hF_cl data.hnonetale_avoid data.havoid_F
+      data.C_crit data.z_pt data.hzC data.hz_not data.ht₀ data.hJC
+
+/-- **Genuine 3-way case-split branch** for `SharpLocalReturnInput`, indexed by the actual
+stable-image dimension `d = Module.finrank K_v (stableImage returnEnd) ≤ 2`:
+- `d = 0`: ONLY 0D stable-image local data (discharged by `discharged_stable_dim_zero_exclusion`),
+- `d = 1`: ONLY 1D stable-image local data (discharged by `discharged_stable_dim_one_exclusion`),
+- `d = 2`: ONLY here, the cyclic product `cyclicProd hm M i₀ = returnEnd` together with
+  `StableDimTwoData` (`hback`, `hnot_per`), discharged by `discharged_stable_dim_two_exclusion`. -/
+inductive SharpLocalReturnBranch
+    (K_v V : Type) [Field K_v] [AddCommGroup V] [Module K_v V] [FiniteDimensional K_v V]
+    (returnEnd : Module.End K_v V) : ℕ → Type 1
+  | dim0 (h0 : Module.finrank K_v (stableImage returnEnd) = 0)
+      (data : StableDimZeroData K_v) :
+      SharpLocalReturnBranch K_v V returnEnd 0
+  | dim1 (h1 : Module.finrank K_v (stableImage returnEnd) = 1)
+      (data : StableDimOneData) :
+      SharpLocalReturnBranch K_v V returnEnd 1
+  | dim2 (h2 : Module.finrank K_v (stableImage returnEnd) = 2)
+      {m : ℕ} (hm : 0 < m) (M : Fin m → Module.End K_v V) (i₀ : Fin m)
+      (hcyc : cyclicProd hm M i₀ = returnEnd)
+      (data : StableDimTwoData) :
+      SharpLocalReturnBranch K_v V returnEnd 2
 
 /-- **Sharpened local return input** for `ExpandingBridgeBundle`:
-completely eliminates `dim2_false` via `StalkDML.deep_dml` + `RamifiedReturn.local_field_dml`,
-leaving only the geometric realizations of `dim0_false` and `dim1_false`. -/
+replaces unconditional `hback`/`hnot_per` and simultaneous `dim0_false ∧ dim1_false ∧ dim2_false`
+with a single actual stable-image dimension `d = Module.finrank K_v (stableImage returnEnd) ≤ 2`
+and ONLY the case-specific geometric local data `branch` for that dimension `d`. -/
 structure SharpLocalReturnInput
     {K : Type} [Field K] [CharZero K] {X : Scheme.{0}} [AlgebraicGeometry.IsIntegral X]
     {π : X ⟶ Sp K} [IsProjective π] [Smooth π] {R : DominantRationalSurfaceMap π}
@@ -404,37 +405,37 @@ structure SharpLocalReturnInput
   [finiteDimensionalKV : FiniteDimensional K_v V]
   hfinrank : Module.finrank K_v V = 2
   returnEnd : Module.End K_v V
-  dim0_false : Module.finrank K_v (stableImage returnEnd) = 0 → False
-  dim1_false : Module.finrank K_v (stableImage returnEnd) = 1 → False
-  W : Scheme.{0}
-  [locNoethW : IsLocallyNoetherian W]
-  p : ℕ
-  [primeP : Fact p.Prime]
-  hp : 2 < p
-  L_loc : Type
-  [normedFieldL : NontriviallyNormedField L_loc]
-  [ultrametricL : IsUltrametricDist L_loc]
-  [normedAlgL : NormedAlgebra ℚ_[p] L_loc]
-  [finDimL : FiniteDimensional ℚ_[p] L_loc]
-  F_loc : W ⟶ W
-  u_loc : Sp (integers L_loc) ⟶ W
-  a_per : ℕ
-  ha_per : 0 < a_per
-  hfix : morphismIterate F_loc a_per (u_loc (closedPoint (integers L_loc))) =
-    u_loc (closedPoint (integers L_loc))
-  hback : HasPredecessors (morphismIterate F_loc a_per) u_loc
-  T_loc : Set W
-  hT_loc : IsClosed T_loc
-  hnot_per : ¬ DML.PeriodicTail (fun n => (⇑F_loc)^[n]
-    (u_loc (⟨⊥, inferInstance⟩ : PrimeSpectrum (integers L_loc))) ∈ T_loc)
+  d : ℕ
+  hd_le : d ≤ 2
+  hd_eq : d = Module.finrank K_v (stableImage returnEnd)
+  branch : SharpLocalReturnBranch K_v V returnEnd d
 
 attribute [instance] SharpLocalReturnInput.fieldKv SharpLocalReturnInput.addCommGroupV
   SharpLocalReturnInput.moduleKV SharpLocalReturnInput.finiteDimensionalKV
-  SharpLocalReturnInput.locNoethW SharpLocalReturnInput.primeP
-  SharpLocalReturnInput.normedFieldL SharpLocalReturnInput.ultrametricL
-  SharpLocalReturnInput.normedAlgL SharpLocalReturnInput.finDimL
 
-/-- Lowering `SharpLocalReturnInput` into `ExpandingLocalReturnInput` (`dim2_false` discharged). -/
+/-- Direct 3-way elimination of `SharpLocalReturnInput`, invoking ONLY the verified theorem
+for the active dimension `d` (`discharged_stable_dim_zero_exclusion`,
+`discharged_stable_dim_one_exclusion`, or `discharged_stable_dim_two_exclusion` genuinely using
+`h2 : Module.finrank K_v (stableImage returnEnd) = 2`). -/
+theorem SharpLocalReturnInput.discharged_false
+    {K : Type} [Field K] [CharZero K] {X : Scheme.{0}} [AlgebraicGeometry.IsIntegral X]
+    {π : X ⟶ Sp K} [IsProjective π] [Smooth π] {R : DominantRationalSurfaceMap π}
+    {ce : ExpandingRationalCounterexample R} {H : ExpandingHeightChainInput R}
+    {PF : ExpandingPartialFibersInput R}
+    {hb : ∃ M : ℝ, 0 < M ∧ ∃ N₁ : ℕ, ∀ n ≥ N₁, ∑ j ∈ Finset.range n, (1 + H.h j) ≤ M * H.h n}
+    {hbr : ∃ R_rank : ℕ, ∀ l : ℕ,
+      DML.Sparse (fun i => uniformBranchCap (coverDegree R.q) R_rank < PF.branchCount l i)}
+    {RedState : Type} {cyc : GoodReductionCycleData RedState}
+    (loc : SharpLocalReturnInput ce H PF hb hbr cyc) : False := by
+  cases loc with | mk K_v V hfinrank returnEnd d _ _ branch =>
+  cases branch with
+  | dim0 _ data0 => exact discharged_stable_dim_zero_exclusion data0
+  | dim1 _ data1 => exact discharged_stable_dim_one_exclusion data1
+  | dim2 h2 hm M i₀ hcyc data2 =>
+    exact discharged_stable_dim_two_exclusion hfinrank hm M i₀ (hcyc ▸ h2) data2
+
+/-- Lowering `SharpLocalReturnInput` into `ExpandingLocalReturnInput` across the genuine 3-way
+stable-image dimension split (`d = 0`, `d = 1`, `d = 2`). -/
 def SharpLocalReturnInput.toLocalReturnInput
     {K : Type} [Field K] [CharZero K] {X : Scheme.{0}} [AlgebraicGeometry.IsIntegral X]
     {π : X ⟶ Sp K} [IsProjective π] [Smooth π] {R : DominantRationalSurfaceMap π}
@@ -445,12 +446,15 @@ def SharpLocalReturnInput.toLocalReturnInput
       DML.Sparse (fun i => uniformBranchCap (coverDegree R.q) R_rank < PF.branchCount l i)}
     {RedState : Type} {cyc : GoodReductionCycleData RedState}
     (loc : SharpLocalReturnInput ce H PF hb hbr cyc) :
-    ExpandingLocalReturnInput ce H PF hb hbr cyc where
-  K_v := loc.K_v; V := loc.V; hfinrank := loc.hfinrank; returnEnd := loc.returnEnd
-  dim0_false := loc.dim0_false; dim1_false := loc.dim1_false
-  dim2_false := fun _ =>
-    loc.hnot_per (stable_dim_two_padic_field_dml loc.hp loc.F_loc loc.u_loc loc.ha_per
-      loc.hfix loc.hback loc.T_loc loc.hT_loc)
+    ExpandingLocalReturnInput ce H PF hb hbr cyc := by
+  cases loc with | mk K_v V hfinrank returnEnd d hd_le hd_eq branch =>
+  cases branch with
+  | dim0 h0 data0 =>
+    exact ⟨K_v, V, hfinrank, returnEnd, 0, hd_le, hd_eq, .dim0 h0 data0⟩
+  | dim1 h1 data1 =>
+    exact ⟨K_v, V, hfinrank, returnEnd, 1, hd_le, hd_eq, .dim1 h1 data1⟩
+  | dim2 h2 _ _ _ _ data2 =>
+    exact ⟨K_v, V, hfinrank, returnEnd, 2, hd_le, hd_eq, .dim2 h2 data2⟩
 
 end LocalReturnDischarge
 
@@ -845,10 +849,11 @@ theorem expanding_rational_scheme_dml_of_sharpBridge (hsharp : SharpExpandingRat
     (R : DominantRationalSurfaceMap π)
     (L : Type) [Field L] (e : Sp L ⟶ Sp K) (x₀ : X) (pts : StepByStepOrbit R x₀)
     (P : ℕ → (Sp L ⟶ X)) (hP : ∀ n, P n ≫ π = e)
+    (horb : IsBaseChangeOrbit R e P)
     (hP_eq : ∀ n, P n (Classical.ofNonempty : Sp L) = pts.pts n)
     (Y_X : Set X) (hY_X : IsClosed Y_X) : DML.PeriodicTail (fun n => pts.pts n ∈ Y_X) :=
   expanding_rational_scheme_dml (expandingBridgeProperty_of_sharp hsharp)
-    π dim R L e x₀ pts P hP hP_eq Y_X hY_X
+    π dim R L e x₀ pts P hP horb hP_eq Y_X hY_X
 
 /-- **Theorem 1.3(2) (`λ < δ`, Regular Dominant Endomorphism Field & Scheme DML)** from
 `SharpExpandingRationalBridgeProperty`. -/

@@ -274,17 +274,17 @@ theorem fieldDML_of_dominant_rational_model {K : Type} [Field K] [CharZero K]
     (fX : X ⟶ X) (hfX : fX ≫ πX = πX) (R : EqualDegree.DominantRationalSurfaceMap ρS)
     (hrealize : ∀ (L : Type) [Field L] (P : Sp L ⟶ X) (z : Sp L)
       (Y : Set (pullback πX (P ≫ πX) : Scheme.{0})), IsClosed Y →
-      ∃ (e : Sp L ⟶ Sp K) (x₀ : S) (pts : StepByStepOrbit R x₀)
+      ∃ (e : Sp L ⟶ Sp K)
         (PS : ℕ → (Sp L ⟶ S)) (hPS : ∀ n, PS n ≫ ρS = e)
-        (_hPS_eq : ∀ n, PS n (Classical.ofNonempty : Sp L) = pts.pts n)
+        (_horb : EqualDegree.IsBaseChangeOrbit R e PS)
         (YS : Set (pullback ρS e : Scheme.{0})), IsClosed YS ∧
         (∀ n, EqualDegree.stepPoint ρS e (PS n) (hPS n) (Classical.ofNonempty : Sp L) ∈ YS ↔
           Extension.iteratePoint πX fX hfX P n z ∈ Y))
     (hRatDML : RationalFieldDML R) :
     FieldDML πX fX hfX := by
   intro L _ P z Y hY
-  obtain ⟨e, x₀, pts, PS, hPS, hPS_eq, YS, hYS_cl, hiff⟩ := hrealize L P z Y hY
-  obtain ⟨p, hp, hper⟩ := hRatDML L e x₀ pts PS hPS hPS_eq YS hYS_cl
+  obtain ⟨e, PS, hPS, horb, YS, hYS_cl, hiff⟩ := hrealize L P z Y hY
+  obtain ⟨p, hp, hper⟩ := hRatDML L e PS hPS horb YS hYS_cl
   refine ⟨p, hp, ?_⟩
   filter_upwards [hper] with n hn
   exact (hiff (n + p)).symm.trans (hn.trans (hiff n))
@@ -710,9 +710,9 @@ theorem thm1_1_higher_degree_dispatch
         (R : ExpandingRational.DominantRationalSurfaceMap ρS),
         (∀ (L : Type) [Field L] (P : Sp L ⟶ X) (z : Sp L)
           (Y : Set (pullback π (P ≫ π) : Scheme.{0})), IsClosed Y →
-          ∃ (e : Sp L ⟶ Sp K) (x₀ : S) (pts : StepByStepOrbit R x₀)
+          ∃ (e : Sp L ⟶ Sp K)
             (PS : ℕ → (Sp L ⟶ S)) (hPS : ∀ n, PS n ≫ ρS = e)
-            (_hPS_eq : ∀ n, PS n (Classical.ofNonempty : Sp L) = pts.pts n)
+            (_horb : ExpandingRational.IsBaseChangeOrbit R e PS)
             (YS : Set (pullback ρS e : Scheme.{0})), IsClosed YS ∧
             (∀ n, ExpandingRational.stepPoint ρS e (PS n) (hPS n) (Classical.ofNonempty : Sp L) ∈ YS ↔
               Extension.iteratePoint π f hf P n z ∈ Y))) → FieldDML π f hf) ∧
@@ -721,9 +721,9 @@ theorem thm1_1_higher_degree_dispatch
         (R : EqualDegree.DominantRationalSurfaceMap ρS),
         (∀ (L : Type) [Field L] (P : Sp L ⟶ X) (z : Sp L)
           (Y : Set (pullback π (P ≫ π) : Scheme.{0})), IsClosed Y →
-          ∃ (e : Sp L ⟶ Sp K) (x₀ : S) (pts : StepByStepOrbit R x₀)
+          ∃ (e : Sp L ⟶ Sp K)
             (PS : ℕ → (Sp L ⟶ S)) (hPS : ∀ n, PS n ≫ ρS = e)
-            (_hPS_eq : ∀ n, PS n (Classical.ofNonempty : Sp L) = pts.pts n)
+            (_horb : EqualDegree.IsBaseChangeOrbit R e PS)
             (YS : Set (pullback ρS e : Scheme.{0})), IsClosed YS ∧
             (∀ n, EqualDegree.stepPoint ρS e (PS n) (hPS n) (Classical.ofNonempty : Sp L) ∈ YS ↔
               Extension.iteratePoint π f hf P n z ∈ Y))) → FieldDML π f hf) := by
@@ -733,8 +733,8 @@ theorem thm1_1_higher_degree_dispatch
       (smooth_projective_surface_fieldDML hcast hEM hmin ρS dimS fS hfS)
   · rintro ⟨S, _, ρS, _, _, dimS, R, hrealize⟩
     intro L _ P z Y hY
-    obtain ⟨e, x₀, pts, PS, hPS, hPS_eq, YS, hYS_cl, hiff⟩ := hrealize L P z Y hY
-    obtain ⟨p, hp, hper⟩ := expanding_rational_field_dml hexp ρS dimS R L e x₀ pts PS hPS hPS_eq YS hYS_cl
+    obtain ⟨e, PS, hPS, horb, YS, hYS_cl, hiff⟩ := hrealize L P z Y hY
+    obtain ⟨p, hp, hper⟩ := expanding_rational_field_dml hexp ρS dimS R L e PS hPS horb YS hYS_cl
     refine ⟨p, hp, ?_⟩
     filter_upwards [hper] with n hn
     exact (hiff (n + p)).symm.trans (hn.trans (hiff n))

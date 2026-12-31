@@ -758,11 +758,12 @@ theorem fiber_preserving_ruled_dml {K : Type} [Field K] [IsAlgClosed K] [CharZer
 
 /-! ## Part 6: §10.3 Elliptic base without a negative curve (`prop:ell`) and §10 main reduction -/
 
-/-- External input (`main.tex` §10, Hurwitz): automorphisms of curves with `0 ≤ deg K_B` have finite order. -/
+/-- External input (`main.tex` §10, Hurwitz): automorphisms of curves of genus `≥ 2`
+(`0 < deg K_B`) have finite order. -/
 def CurveAutFiniteOrder : Prop :=
   ∀ (K : Type) [Field K] [IsAlgClosed K] [CharZero K]
     (B : Scheme.{0}) [AlgebraicGeometry.IsIntegral B]
-    (ρ : B ⟶ Sp K) [IsProjective ρ] (_ : SmoothN ρ 1), 0 ≤ degree (canonical ρ) →
+    (ρ : B ⟶ Sp K) [IsProjective ρ] (_ : SmoothN ρ 1), 0 < degree (canonical ρ) →
     ∀ (b : B ⟶ B) [IsIso b], b ≫ ρ = ρ → ∃ k : ℕ, 0 < k ∧ morphismIterate b k = 𝟙 B
 
 /-- External input (`main.tex` §10.1): a genus-0 `ℙ¹`-bundle without negative prime curves is
@@ -773,6 +774,8 @@ def P1BundleNoNegativeIsProduct : Prop :=
     (π : X ⟶ Sp K) [IsProjective π] [Smooth π] (_dim : topologicalKrullDim X = 2)
     (ρ : B ⟶ Sp K) [IsProjective ρ] (_ : SmoothN ρ 1), degree (canonical ρ) < 0 →
     ∀ (p : X ⟶ B) [IsProjective p] [Smooth p] [GeometricallyIntegral p], p ≫ ρ = π →
+      (∃ (eF : (pullback p (B.fromSpecStalk (genericPoint B)) : Scheme) ≅ ProjectiveLine (Sp B.Fn)),
+        eF.hom ≫ ProjectiveLine.π _ = pullback.snd p (B.fromSpecStalk (genericPoint B))) →
       (∀ z : X, Order.height z = 1 → 0 ≤ weight (primeLine z) z) →
       ∃ (eB : B ≅ source K) (eX : X ≅ (pullback (lineBase K) (lineBase K) : Scheme)),
         eB.hom ≫ lineBase K = ρ ∧ eX.hom ≫ pullback.fst (lineBase K) (lineBase K) = p ≫ eB.hom
@@ -850,26 +853,17 @@ theorem ruled_no_negative_dml
     have : Flat g := g.flat_of_smooth_lqf π π (fun _ => by rw [(rank_two π dim).rdim, (rank_two π dim).rdim])
     by_cases hcan_pos : 0 < degree (canonical ρ)
     · obtain ⟨_, hiso⟩ := ruled_positive_genus_no_expanding_base ρ w hcan_pos b hb
-      obtain ⟨k, hk, hbk⟩ := hAutFin K B ρ w hcan_pos.le b hb
+      obtain ⟨k, hk, hbk⟩ := hAutFin K B ρ w hcan_pos b hb
       have := (finite_flat_iterate g k).1; have := iterate_dominant g k
       exact fieldDML_of_iterate π g hg hk
         (fiber_preserving_ruled_dml π dim ρ w p hp e he hF (morphismIterate g k)
           (iterate_over g π hg k) (by rw [iterate_compatible p hgb k, hbk, Category.comp_id])
           (by rw [degree_iterate g k]; exact one_lt_pow₀ hg_deg hk.ne'))
     · by_cases hcan_zero : degree (canonical ρ) = 0
-      · by_cases hb1 : coverDegree b ≤ 1
-        · have := w.smooth
-          have hiso : IsIso b := degree_one_iso (normal_of_smooth ρ) b hb1
-          obtain ⟨k, hk, hbk⟩ := hAutFin K B ρ w (by omega) b hb
-          have := (finite_flat_iterate g k).1; have := iterate_dominant g k
-          exact fieldDML_of_iterate π g hg hk
-            (fiber_preserving_ruled_dml π dim ρ w p hp e he hF (morphismIterate g k)
-              (iterate_over g π hg k) (by rw [iterate_compatible p hgb k, hbk, Category.comp_id])
-              (by rw [degree_iterate g k]; exact one_lt_pow₀ hg_deg hk.ne'))
-        · exact elliptic_ruled_no_negative_dml hEllLift π dim ρ w hcan_zero p hp s hs e he hF
-            hself g hg b hb hgb
+      · exact elliptic_ruled_no_negative_dml hEllLift π dim ρ w hcan_zero p hp s hs e he hF
+          hself g hg b hb hgb
       · obtain ⟨eB, eX, heB, heX⟩ :=
-          hP1Prod K π dim ρ w (lt_of_le_of_ne (not_lt.mp hcan_pos) hcan_zero) p hp hself
+          hP1Prod K π dim ρ w (lt_of_le_of_ne (not_lt.mp hcan_pos) hcan_zero) p hp ⟨e, he⟩ hself
         let p' : X ⟶ source K := p ≫ eB.hom
         have hp' : p' ≫ lineBase K = π := by dsimp only [p']; rw [Category.assoc, heB, hp]
         let b' : source K ⟶ source K := eB.inv ≫ b ≫ eB.hom

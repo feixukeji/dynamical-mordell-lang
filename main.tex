@@ -419,21 +419,21 @@ including \texttt{OAI.NumberTheory.Vojta.height\_bound\_on\_open}.
 The displayed degree calculation extracts \eqref{A} from the slope
 field of the geometric theorem.
 
-An accompanying Lean~4.34.1 formalization of the results of this paper
-(Theorems~\ref{th:qp}--\ref{th:L} and Corollary~\ref{cor:pcfall},
-unified in \texttt{lean/atg/AllSevenTheorems.lean}) is maintained at
+A partial Lean~4.34.1 formalization accompanying this paper (chapter-level
+components and conditional reductions toward Theorems~\ref{th:qp}--\ref{th:L}
+and Corollary~\ref{cor:pcfall}) is maintained at
 \[
  \href{https://github.com/feixukeji/dynamical-mordell-lang}{\texttt{github.com/feixukeji/dynamical-mordell-lang}} .
 \]
-All modules compile with \texttt{-DwarningAsError=true}, pass
-\texttt{leanchecker}, and use only the standard Lean axioms
-(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
-Theorem~\ref{th:G}, Corollary~\ref{cor:pcfall}, and Theorem~\ref{th:L}
-in dimensions $\leq 2$ are formalized unconditionally; the remaining
-top-level statements isolate external classification and arithmetic
-inputs (Enriques--Manin classification, Lang--N\'eron,
+Theorem~\ref{th:G} and Corollary~\ref{cor:pcfall} are formalized
+unconditionally for geometrically integral smooth projective surfaces,
+together with core chapter-level arguments; the remaining main theorems
+are formalized only conditionally on explicit external interface
+hypotheses (such as Enriques--Manin classification, Lang--N\'eron,
 the affine plane case, Favre--Jonsson's Theorem~4.2, and higher-dimensional
-arithmetic reduction) as explicit interface hypotheses.
+arithmetic reduction) and have not been formalized end-to-end from first
+principles. See the repository documentation for the precise scope and
+verification status.
 
 \section{Backward sequences of curves}\label{sec:chain}
 
@@ -1703,16 +1703,19 @@ gives DML.
 
 We first reduce Theorem~\ref{th:surface} to a surjective endomorphism of
 a geometrically integral smooth projective surface over $\CC$.
-If $X$ is disconnected, any orbit remains in a single connected
-component, and if $X$ is irreducible over $k$ but splits geometrically
-over $\bar k$, passing to $\bar k$ splits $X_{\bar k}$ into finitely
-many disjoint smooth projective integral surfaces permuted by any
-surjection, so an iterate fixes each component and we may work on one
-component with the return map. If $f$ is not surjective on an integral
-smooth projective surface $X$, then $\dim f(X)\leq 1$. For any point
-$P$, either its forward orbit is finite or $f^n(P)\in f(X)$ for all
-$n\geq 1$. Each irreducible component $C$ of $f(X)$ has image either a
-point or an irreducible curve in $f(X)$ (since the image is closed and
+Passing to $\bar k$, the base change $X_{\bar k}$ splits into finitely
+many disjoint smooth projective integral surfaces (its connected
+components). An endomorphism $f$ maps each connected component into
+another connected component, so any forward orbit visits only finitely
+many components and therefore eventually cycles among them. Discarding
+a finite initial segment and passing to an iterate $f^r$ preserving the
+cycle (splitting the visit times into residue classes modulo $r$), we
+reduce to an endomorphism of a single connected, hence geometrically
+integral, smooth projective component. If $f$ is not surjective on an
+integral smooth projective surface $X$, then $\dim f(X)\leq 1$. For any
+point $P$, either its forward orbit is finite or $f^n(P)\in f(X)$ for
+all $n\geq 1$. Each irreducible component $C$ of $f(X)$ has image either
+a point or an irreducible curve in $f(X)$ (since the image is closed and
 irreducible), so the orbit either becomes constant or eventually cycles
 among finitely many irreducible curves in $f(X)$; restricting to such a
 cycle and intersecting with $Y$ reduces DML to the one-dimensional

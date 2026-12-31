@@ -55,7 +55,7 @@ theorem all_theorem_1_3 (B : Theorem13Bridges)
     {K : Type} [Field K] [CharZero K] {X : Scheme.{0}} [AlgebraicGeometry.IsIntegral X]
     (π : X ⟶ Sp K) [IsProjective π] [Smooth π]
     (R : DML.RationalSurface.DominantRationalSurfaceMap π)
-    (hcase : Theorem13Case (coverDegree R.q) R.lam) :
+    (hcase : Theorem13Case R.degSeq (coverDegree R.q) R.lam) :
     DML.RationalSurface.RationalFieldDML R ∧ DML.RationalSurface.RationalSchemeDML R :=
   DML.FullPaper.paper_theorem_1_3 B π R hcase
 
@@ -65,6 +65,7 @@ theorem all_theorem_1_3_all_cases (B : Theorem13Bridges) :
     (∀ {K : Type} [Field K] [CharZero K] {X : Scheme.{0}} [AlgebraicGeometry.IsIntegral X]
       (π : X ⟶ Sp K) [IsProjective π] [Smooth π]
       (R : DML.RationalSurface.DominantRationalSurfaceMap π), (∀ n, 1 ≤ R.degSeq n) →
+      ¬ (coverDegree R.q = 1 ∧ R.lam = 1 ∧ ¬ DML.RationalSurface.IsBoundedOrQuadraticGrowth R.degSeq) →
       DML.RationalSurface.RationalFieldDML R ∧ DML.RationalSurface.RationalSchemeDML R) ∧
     (∀ {K : Type} [Field K] [CharZero K] {X : Scheme.{0}} [AlgebraicGeometry.IsIntegral X]
       (π : X ⟶ Sp K) [IsProjective π] [Smooth π] [GeometricallyIntegral π]
@@ -93,7 +94,9 @@ theorem all_theorem_1_3_all_cases (B : Theorem13Bridges) :
       topologicalKrullDim X ≤ 2 → Birat f → FieldDML π f hf ∧ DML.SchemeDML f) :=
   DML.FullPaper.paper_theorem_1_3_all_cases B
 
-/-- **§1.6 (`lem:action`)**: Unconditional finite group action algebraic dichotomy (Theorem 1.3(3)). -/
+/-- **§1.6 (`lem:action`)**: Finite group action algebraic dichotomy (Theorem 1.3(3)), taking
+`RegularizedCommutativeAction` as an explicit hypothesis isolating Cantat's regularization theorem
+(`\cite[\S2.2]{Cantat}`) of the ultraproduct limit action of bounded-degree finite groups. -/
 theorem all_section16_lem_action {D_h D_g : ℕ} {A : ℕ → Type} [∀ n, Group (A n)]
     [∀ n, Fintype (A n)] (S : BoundedFiniteActionSeq D_h D_g (A := A))
     (hcard : Tendsto (fun n => Fintype.card (A n)) atTop atTop)
@@ -212,23 +215,33 @@ theorem all_theorem_1_6 {K : Type} [Field K] [CharZero K] {X : Scheme.{0}}
 
 /-! ## Theorem 1.7 (`th:L`) — Curve Targets for Polarized Endomorphisms in Any Dimension -/
 
-/-- **Theorem 1.7 (`th:L`, arbitrary dimension)**: curve-target DML (`SchemeDML` & `FieldDML`)
-for polarized endomorphisms, modulo `CurveTargetsArithmeticReduction`. -/
+/-- **Theorem 1.7 (`th:L`, general normal projective variety + geometric boundary `eq:open`,
+arbitrary dimension, `main.tex` ll. 204–216)**: strictly **curve-target** DML
+(`ClosedDimLeOne Y ∨ Y = univ` over `K` and `ClosedDimLeOne Y_L ∨ Y_L = univ` over every field
+extension `L/K`) for polarized endomorphisms of a (possibly singular!) normal geometrically
+integral projective variety with a geometric invariant proper closed étale open boundary
+(`HasGeometricEtaleOpen π f hf`), modulo the target-free dense-orbit integral-model reduction
+`CurveTargetsArithmeticReductionAll` (§6.2–§6.4) and the target-free §6.1 `lem:stratum`
+periodic-subvariety normalization reduction `CurveTargetsStratumReduction`. -/
 theorem all_theorem_1_7 {K : Type} [Field K] [CharZero K] {X : Scheme.{0}}
-    (π : X ⟶ Sp K) [IsProjective π] [Smooth π] [GeometricallyIntegral π]
+    (π : X ⟶ Sp K) [IsProjective π] [GeometricallyIntegral π]
+    (hnormal : ∀ z : X, IsIntegrallyClosed (X.Os z))
     (f : X ⟶ X) (hf : f ≫ π = π) {H : X.Line} (hH : H.IsAmple) {d : ℕ} (hd : 0 < d)
     (hpol : (f.lineMap H).Isomorphic (H ^ (d : ℤ)))
-    (hred : CurveTargetsArithmeticReduction π f hf)
-    (hred_all : ∀ (L : Type) [Field L] (e : Sp L ⟶ Sp K), CurveTargetsArithmeticReduction
-      (pullback.snd π e) (Extension.baseMap π f hf e) (Extension.over π f hf e)) :
+    (hopen : HasGeometricEtaleOpen π f hf)
+    (hred : CurveTargetsArithmeticReductionAll)
+    (hstratum : CurveTargetsStratumReduction) :
     (∀ Y : Set X, IsClosed Y → (ClosedDimLeOne Y ∨ Y = univ) → ∀ x : X, Visits f x Y) ∧
     (∀ (L : Type) [Field L] (P : Sp L ⟶ X) (z : Sp L) (Y : Set (pullback π (P ≫ π) : Scheme.{0})),
       IsClosed Y → (ClosedDimLeOne Y ∨ Y = univ) →
       PeriodicTail (fun n => Extension.iteratePoint π f hf P n z ∈ Y)) :=
-  ⟨fun Y hY hY_dim => curve_targets_schemeDML_of_inputs π f hf hH hd hpol hred (Y := Y) hY hY_dim,
-   curve_targets_fieldDML_of_inputs π f hf hH hd hpol hred_all⟩
+  ⟨fun Y hY hY_dim => curve_targets_normal_schemeDML_of_inputs π hnormal f hf hH hd hpol hopen
+      hred hstratum (Y := Y) hY hY_dim,
+   curve_targets_normal_fieldDML_of_inputs π hnormal f hf hH hd hpol hopen hred hstratum⟩
 
-/-- **Theorem 1.7 (`th:L`, smooth PCF polarized specialization, arbitrary dimension)**. -/
+/-- **Theorem 1.7 (`th:L`, smooth PCF polarized specialization, arbitrary dimension)**: strictly
+restricted to closed curve targets (`ClosedDimLeOne Y ∨ Y = univ` over `K` and over every field
+extension `L/K`). -/
 theorem all_theorem_1_7_smooth_pcf_polarized {K : Type} [Field K] [CharZero K]
     {X : Scheme.{0}} [AlgebraicGeometry.IsIntegral X]
     (π : X ⟶ Sp K) [IsProjective π] [Smooth π] [GeometricallyIntegral π]
@@ -238,17 +251,16 @@ theorem all_theorem_1_7_smooth_pcf_polarized {K : Type} [Field K] [CharZero K]
     (hpcf : IsPCF f) (hfin_primes : (primes f).Finite)
     (hgen_not : ∀ x ∈ primes f, ∀ n : ℕ, (⇑f)^[n] (f x) ≠ genericPoint X)
     (hpurity : ∀ z : X, z ∉ (⋃ x ∈ primes f, hull f (f x)) → f.EtaleAt z)
-    (hred : CurveTargetsArithmeticReduction π f hf)
-    (hred_all : ∀ (L : Type) [Field L] (e : Sp L ⟶ Sp K), CurveTargetsArithmeticReduction
-      (pullback.snd π e) (Extension.baseMap π f hf e) (Extension.over π f hf e)) :
+    (hred : CurveTargetsArithmeticReductionAll)
+    (hstratum : CurveTargetsStratumReduction) :
     (∀ Y : Set X, IsClosed Y → (ClosedDimLeOne Y ∨ Y = univ) → ∀ x : X, Visits f x Y) ∧
     (∀ (L : Type) [Field L] (P : Sp L ⟶ X) (z : Sp L) (Y : Set (pullback π (P ≫ π) : Scheme.{0})),
       IsClosed Y → (ClosedDimLeOne Y ∨ Y = univ) →
       PeriodicTail (fun n => Extension.iteratePoint π f hf P n z ∈ Y)) :=
   ⟨fun Y hY hY_dim => smooth_pcf_polarized_curve_targets_schemeDML π hdim_pos f hf hH hd hpol hpcf
-      hfin_primes hgen_not hpurity hred (Y := Y) hY hY_dim,
+      hfin_primes hgen_not hpurity hred hstratum (Y := Y) hY hY_dim,
    smooth_pcf_polarized_curve_targets_fieldDML π hdim_pos f hf hH hd hpol hpcf hfin_primes
-      hgen_not hpurity hred_all⟩
+      hgen_not hpurity hred hstratum⟩
 
 /-- **Theorem 1.7 (`th:L`, 100% unconditional `dim ≤ 1`)**: `SchemeDML` & `FieldDML`. -/
 theorem all_theorem_1_7_dim_le_one {K : Type} [Field K] {X : Scheme.{0}}
